@@ -14,7 +14,7 @@ Supported pair versions:
 Test trials are cut into mini-blocks of MINI_BLOCK_SIZE (5) consecutive trials:
 - v1: each mini-block holds 5 different test ids against 5 different foil ids;
 - v2: each mini-block holds 5 different deltas (|value(a) - value(b)|), with as few repeated
-  stimuli as possible. For deltas, synch_6 counts as 0 and synch_240 as 250 (DELTA_ALIAS).
+  stimuli as possible. For deltas, synch_6 counts as 0 and synch_250 as 250 (DELTA_ALIAS).
 """
 import argparse
 import csv
@@ -33,6 +33,8 @@ from functools import lru_cache
 from itertools import combinations, permutations
 from pathlib import Path
 
+import intro_texts
+
 from appdir import (app_dir, find_ffmpeg, probe_video, has_audio_stream,
                     run_quiet, popen_quiet)
 
@@ -49,8 +51,8 @@ VOLUME_ROOT = MEDIA_ROOT / "Volume"
 MINI_BLOCK_SIZE = 5              # test trials per mini-block (see "trial ordering" below)
 
 # Nominal value of a stimulus, used ONLY to compute deltas (never to find files).
-# synch_6 counts as 0, synch_240 counts as 250.
-DELTA_ALIAS = {"synch": {6: 0, 240: 250}, "speed": {}}
+# synch_6 counts as 0, synch_250 counts as 250.
+DELTA_ALIAS = {"synch": {6: 0, 250: 250}, "speed": {}}
 
 USE_PRACTICE = True
 PRACTICE_MIN = 5                 # practice trials before the participant may skip to the test
@@ -96,25 +98,25 @@ V2_SYNCH_PAIRS = [
     (0, 50),
     (50, 100),
     (100, 150),
-    (200, 240),
+    (200, 250),
     (350, 400),
     (0, 100),
     (50, 150),
     (200, 300),
-    (240, 350),
+    (250, 350),
     (300, 400),
     (0, 150),
     (50, 200),
     (150, 300),
     (200, 350),
-    (240, 400),
+    (250, 400),
     (0, 200),
-    (50, 240),
+    (50, 250),
     (100, 300),
     (150, 350),
     (200, 400),
-    (0, 240),
-    (0, 240),
+    (0, 250),
+    (0, 250),
     (50, 300),
     (100, 350),
     (150, 400),
@@ -186,7 +188,7 @@ PAIR_VERSIONS = {
         "parameters": {
             "synch": {
                 **_PARAMETER_TEXTS["synch"],
-                "test_ids": [50, 100, 150, 240, 350],
+                "test_ids": [50, 100, 150, 250, 350],
                 "foil_ids": [0, 75, 200, 300, 400],
             },
             "speed": {
@@ -720,6 +722,137 @@ class BaseExperiment:
             footer = "Pressez la barre d'espace pour continuer" if i < len(pages) - 1 else "Pressez la barre d'espace pour commencer"
             self.wait_space(f"{page}\n\n{footer}")
 
+    def show_intro_presentation(self):
+        param_intro_tpl = intro_texts.PARAMETER_INTRO.get(self.parameter)
+        n_blocks = len(self.plan)
+        n_trials = len(self.plan[0]["trials"]) if self.plan else 0
+
+        if param_intro_tpl:
+            intro_text = param_intro_tpl.format(n_blocks=n_blocks, n_trials=n_trials)
+            self.wait_space(f"{intro_text}\n\nPressez la barre d'espace pour continuer")
+
+        raw_block_texts = intro_texts.BLOCK_TEXTS.get(self.parameter, {})
+        block_texts_lower = {k.lower(): v for k, v in raw_block_texts.items()}
+        plan_names = [b["name"] for b in self.plan]
+        plan_lower_map = {n.lower(): n for n in plan_names}
+
+        modality_order = [n.lower() for n in intro_texts.BLOCK_INTRO_ORDER]
+        strategy_order = [
+            n.lower()
+            for n in getattr(intro_texts, "STRATEGY_INTRO_ORDER", {}).get(self.parameter, [])
+        ]
+
+        ordered_names = []
+        for target in modality_order:
+            if target in plan_lower_map and target in block_texts_lower:
+                actual = plan_lower_map[target]
+                if actual not in ordered_names:
+                    ordered_names.append(actual)
+
+        for target in strategy_order:
+            if target in plan_lower_map and target in block_texts_lower:
+                actual = plan_lower_map[target]
+                if actual not in ordered_names:
+                    ordered_names.append(actual)
+
+        for actual in plan_names:
+            if actual not in ordered_names and actual.lower() in block_texts_lower:
+                ordered_names.append(actual)
+
+        for b_name in ordered_names:
+            title, desc = block_texts_lower[b_name.lower()]
+            mode, found = self.locate(b_name)
+            ex_path = self._example_clip_for_block(b_name, mode, found)
+
+            self.wait_space(
+                f"{title}\n\n{desc}\n\n"
+                "Pressez la barre d'espace pour voir/écouter l'exemple"
+            )
+
+            while ex_path is not None:
+                self.play_clip(ex_path, mode)
+                self.draw_text(
+                    f"{title}\n\n{desc}\n\n"
+                    "Barre d'espace : réécouter / revoir l'exemple\n"
+                    "Entrée : passer à la suite"
+                )
+                pygame.event.clear()
+                replay = False
+                while True:
+                    for e in self.pump():
+                        if e.key == pygame.K_SPACE:
+                            replay = True
+                            break
+                        if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                            replay = False
+                            break
+                    else:
+                        self.clock.tick(60)
+                        continue
+                    break
+                if not replay:
+                    break
+
+        self.show_instructions(self.cfg["instructions"])
+
+    def _example_clip_for_block(self, block_name, mode, found):
+        """Return a prepared Path for EXAMPLE_ID[self.parameter] from the block's folder."""
+        ex_id = intro_texts.EXAMPLE_ID.get(self.parameter)
+        if ex_id is None or not found:
+            return None
+
+        prefix = self.cfg["prefix"]
+        folder = next(iter(found.values())).parent
+        sample_ext = next(iter(found.values())).suffix.lower()
+        b_lower = block_name.lower()
+        path = None
+
+        # 1. Speed modality blocks (audio / audiovisual): <prefix>_<ex_id>_step (.wav / .mp4)
+        if self.parameter == "speed" and mode in ("audio", "both") and b_lower in ("audio", "audiovisual"):
+            target_ext = ".wav" if mode == "audio" else ".mp4"
+            pat = re.compile(rf"^{re.escape(prefix)}_{ex_id}_step$", re.IGNORECASE)
+            for p in sorted(folder.iterdir()):
+                if p.is_file() and p.suffix.lower() == target_ext and pat.match(p.stem):
+                    path = p
+                    break
+
+        # 2. Speed strategy blocks (Step / OSC / BPF): <prefix>_<ex_id>_<block>
+        if path is None and self.parameter == "speed" and b_lower in ("step", "osc", "bpf"):
+            pat = re.compile(rf"^{re.escape(prefix)}_{ex_id}_{re.escape(b_lower)}$", re.IGNORECASE)
+            preferred = []
+            fallback = []
+            for p in sorted(folder.iterdir()):
+                if p.is_file() and pat.match(p.stem):
+                    if p.suffix.lower() == sample_ext:
+                        preferred.append(p)
+                    else:
+                        fallback.append(p)
+            if preferred:
+                path = preferred[0]
+            elif fallback:
+                path = fallback[0]
+
+        # 3. Direct match in `found`
+        if path is None:
+            path = found.get(ex_id)
+
+        # 4. General fallback in the block folder: <prefix>_<ex_id>...
+        if path is None:
+            pat = re.compile(rf"^{re.escape(prefix)}_{ex_id}(?:_.*)?$", re.IGNORECASE)
+            for p in sorted(folder.iterdir()):
+                if p.is_file() and pat.match(p.stem):
+                    path = p
+                    break
+
+        if path is None or not path.is_file():
+            return None
+
+        if mode in ("audio", "both") and path not in self.sounds:
+            self.sounds[path] = self._prepare_audio(path)
+        if mode in ("video", "both") and path not in self.video_info:
+            self.video_info[path] = self._prepare_video(path)
+        return path
+
     def ask_sense_reliance(self):
         """Final screen: 1-D horizontal slider, Audio (left) to Visual (right).
         Left/Right arrows move the cursor (Shift = bigger steps), the mouse can also be
@@ -1031,7 +1164,8 @@ class BaseExperiment:
         try:
             self.prepare()
             self.show_title_screen()
-            self.show_instructions(self.cfg["instructions"])
+            # self.show_instructions(self.cfg["instructions"])
+            self.show_intro_presentation()
             n_blocks = len(self.plan)
             for bi, block in enumerate(self.plan):
                 self.block = block

@@ -1,5 +1,4 @@
 """MixSon launcher: a small start screen so nobody needs a terminal."""
-import argparse
 import textwrap
 import traceback
 from datetime import datetime
@@ -7,14 +6,12 @@ from datetime import datetime
 import pygame
 
 from appdir import app_dir
-from experiment_core import DEFAULT_PAIR_VERSION, PAIR_VERSIONS
 import modality
 import strategy
 
 EXPERIMENTS = [("Modality", modality), ("Strategy", strategy)]
 PARAMETERS = [("Synch", "synch", "pairwise comparison"),
               ("Speed", "speed", "pairwise comparison")]
-PAIR_VERSION_CHOICES = sorted(PAIR_VERSIONS.keys())
 
 BG, FG, DIM, ACCENT, ERR = (20, 20, 20), (235, 235, 235), (140, 140, 140), (90, 170, 255), (255, 130, 130)
 
@@ -35,11 +32,9 @@ def draw_menu(screen, fonts, st):
     t = big.render("MixSon Experiments", True, FG)
     screen.blit(t, ((W - t.get_width()) // 2, 30))
 
-    field_keys = ["id", "age", "sex", "level"]
     blink = "_" if (pygame.time.get_ticks() // 500) % 2 == 0 else ""
     exp_name = EXPERIMENTS[st["exp"]][0]
     par_name, _, _ = PARAMETERS[st["par"]]
-    ver_name = PAIR_VERSION_CHOICES[st["ver"]]
 
     rows = [
         ("Participant ID", st["id"] + (blink if st["field"] == 0 else "")),
@@ -48,13 +43,12 @@ def draw_menu(screen, fonts, st):
         ("Participant Level", st["level"] + (blink if st["field"] == 3 else "")),
         ("Experiment", f"<   {exp_name}   >"),
         ("Parameter", f"<   {par_name}   >"),
-        ("Pair Version", f"<   {ver_name}   >"),
     ]
-    y = 115
+    y = 125
     for i, (label, value) in enumerate(rows):
         screen.blit(mid.render(label, True, DIM), (70, y))
         screen.blit(mid.render(value, True, ACCENT if st["field"] == i else FG), (330, y))
-        y += 56
+        y += 60
 
     hint = small.render("Tab / Up / Down: next field     Left / Right: change     "
                         "Enter: start     Esc: quit", True, DIM)
@@ -73,7 +67,7 @@ def draw_menu(screen, fonts, st):
 def menu(screen, fonts, st):
     clock = pygame.time.Clock()
     field_keys = ["id", "age", "sex", "level"]
-    NUM_FIELDS = 7  # ID, Age, Sex, Level, Experiment, Parameter, Pair Version
+    NUM_FIELDS = 6  # ID, Age, Sex, Level, Experiment, Parameter
 
     while True:
         for e in pygame.event.get():
@@ -93,14 +87,11 @@ def menu(screen, fonts, st):
                     st["exp"] = (st["exp"] + step) % len(EXPERIMENTS)
                 elif st["field"] == 5:    # Parameter
                     st["par"] = (st["par"] + step) % len(PARAMETERS)
-                elif st["field"] == 6:    # Pair Version
-                    st["ver"] = (st["ver"] + step) % len(PAIR_VERSION_CHOICES)
             elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 participant = st["id"].strip()
                 age = st["age"].strip()
                 sex = st["sex"].strip()
                 level = st["level"].strip()
-                pair_version = PAIR_VERSION_CHOICES[st["ver"]]
 
                 if not participant:
                     st["msg"], st["field"] = "Please enter a participant ID.", 0
@@ -109,7 +100,7 @@ def menu(screen, fonts, st):
                 else:
                     st["msg"] = ""
                     return (participant, age, sex, level,
-                            EXPERIMENTS[st["exp"]][1], PARAMETERS[st["par"]][1], pair_version)
+                            EXPERIMENTS[st["exp"]][1], PARAMETERS[st["par"]][1])
             elif e.key == pygame.K_BACKSPACE:
                 if st["field"] < len(field_keys):
                     key = field_keys[st["field"]]
@@ -126,15 +117,9 @@ def menu(screen, fonts, st):
 
 
 def main():
-    ap = argparse.ArgumentParser(add_help=False)
-    ap.add_argument("--pair-version", type=str.lower, default=DEFAULT_PAIR_VERSION,
-                    choices=PAIR_VERSION_CHOICES)
-    args, _ = ap.parse_known_args()
-
-    default_ver_idx = PAIR_VERSION_CHOICES.index(args.pair_version)
     st = {
         "id": "", "age": "", "sex": "", "level": "",
-        "field": 0, "exp": 0, "par": 0, "ver": default_ver_idx, "msg": "",
+        "field": 0, "exp": 0, "par": 0, "msg": "",
     }
 
     while True:
@@ -147,12 +132,10 @@ def main():
         if choice is None:
             return
 
-        participant, age, sex, level, module, parameter, pair_version = choice
+        participant, age, sex, level, module, parameter = choice
         st["msg"] = ""
         try:
-            module.Experiment(
-                participant, age, sex, level, parameter, pair_version=pair_version
-            ).run()
+            module.Experiment(participant, age, sex, level, parameter).run()
         except SystemExit as e:
             if isinstance(e.code, str):
                 st["msg"] = e.code

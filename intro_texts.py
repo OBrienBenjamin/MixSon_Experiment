@@ -7,75 +7,70 @@ STRATEGY_INTRO_ORDER = {
     "speed": ["Step", "OSC", "BPF"],
 }
 
-# {n_blocks} and {n_trials} are filled in from the actual plan.
+SYNCH_VOLUME_EXAMPLES = {
+    # Modality
+    "video": ("Synch_75_enhanced", "Synch_75_enhanced_half"),
+    "audiovisual": ("Synch_75_event_enhanced", "Synch_75_event_enhanced_half"),
+    # Strategy (audiovisual)
+    "event": ("Synch_75_event_enhanced", "Synch_75_event_enhanced_half"),
+    "static": ("Synch_75_static_enhanced", "Synch_75_static_enhanced_half"),
+    "centroid": ("Synch_75_centroid_enhanced", "Synch_75_centroid_enhanced_half"),
+}
+
+SYNCH_SLOWMO_EXAMPLE_NOTE = (
+    "D'abord à vitesse normale, puis au ralenti. "
+    "Ensuite : 1 = vitesse normale, 2 = ralenti, Espace = continuer."
+)
+
+SYNCH_SLOWMO_BLOCKS = {"video", "audiovisual", "event", "static", "centroid"}
+
 PARAMETER_INTRO = {
     "synch": (
-        "Dans cette expérience, vous allez juger la performance de services de tennis. "
-        "Plus précisément, vous allez juger la synchronisation entre la flexion maximale du genou avant "
-        "et la position verticale maximale de la tête de raquette pendant la phase de chargement.\n\n"
-        "Vous allez réaliser {n_blocks} blocs de {n_trials} essais. Pour chaque essai, des stimuli dérivés "
-        "de la synchronisation de ces deux événements vous seront présentés et vous devrez juger quel "
-        "service de tennis présentait la meilleure synchronisation. "
-        "Chaque bloc contient un seul type de stimuli."
+        "Jugez la synchronisation entre la flexion maximale du genou avant et la position verticale "
+        "maximale de la tête de raquette pendant le chargement.\n\n"
+        "{n_blocks} blocs de {n_trials} essais (un seul type de stimuli par bloc). "
+        "Choisissez le service le mieux synchronisé."
     ),
     "speed": (
-        "Dans cette expérience, vous allez juger la performance de services de tennis. "
-        "Plus précisément, vous allez juger la vitesse maximale de la raquette.\n\n"
-        "Vous allez réaliser {n_blocks} blocs de {n_trials} essais. Pour chaque essai, des stimuli dérivés "
-        "de la vitesse de la raquette vous seront présentés et vous devrez juger quel service de tennis "
-        "présentait la vitesse maximale de raquette la plus élevée. "
-        "Chaque bloc contient un seul type de stimuli."
+        "Jugez la vitesse maximale de la raquette au service.\n\n"
+        "{n_blocks} blocs de {n_trials} essais (un seul type de stimuli par bloc). "
+        "Choisissez le service le plus rapide."
     ),
 }
 
-# ---- building blocks of the synch texts ----
-_EVENTS = ("la flexion maximale du genou avant et la position verticale maximale de la tête de raquette "
-           "pendant la phase de chargement")
-_HIGHLIGHT = ("Dans cet exemple, nous avons mis en évidence le moment de la flexion maximale du genou avant "
-              "et celui de la position verticale maximale de la tête de raquette pendant la phase de "
-              "chargement. Cette mise en évidence visuelle sera toutefois absente pendant les essais.")
-_AV = ("Les stimuli présentés dans ce bloc contiennent à la fois une reconstitution du service de tennis "
-       "et du son. ")
-_VIDEO_ONLY = ("Les stimuli présentés dans ce bloc sont une reconstitution du service de tennis. "
-               "Ils ne contiennent que de l'information visuelle : il n'y a pas de son.")
-_AUDIO_ONLY = ("Les stimuli présentés dans ce bloc ne contiennent que du son : aucune information visuelle "
-               "associée au service de tennis n'est fournie. ")
+_EVENTS = "la flexion max. du genou avant et la position verticale max. de la tête de raquette (chargement)"
+_HIGHLIGHT = "Les repères visuels de l'exemple n'apparaîtront pas pendant les essais."
+_AV = "Reconstitution visuelle + son. "
+_VIDEO_ONLY = "Reconstitution visuelle seule (sans son)."
+_AUDIO_ONLY = "Son seul (sans image)."
 
-# BLOCK_TEXTS[parameter][block name] = (title, text)
 BLOCK_TEXTS = {
     "synch": {
         # ---- modality ----
         "Video": (
             "Bloc Vidéo seule",
-            _VIDEO_ONLY + " " + _HIGHLIGHT,
+            f"{_VIDEO_ONLY} {_HIGHLIGHT}",
         ),
         "Audiovisual": (
             "Bloc Audiovisuel",
-            _AV + "Comme dans le bloc précédent, les mêmes informations visuelles sont fournies, mais elles "
-            "sont complétées par deux sons associés à chacun des événements : " + _EVENTS + ". "
-            "Comme précédemment, la mise en évidence visuelle sera absente pendant les essais.",
+            f"{_AV}Même image, avec deux sons marquant {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Audio": (
             "Bloc Audio seule",
-            _AUDIO_ONLY + "Comme précédemment, le son fourni est associé à chacun des événements : "
-            + _EVENTS + ".",
+            f"{_AUDIO_ONLY} Deux sons marquant {_EVENTS}.",
         ),
         # ---- strategy ----
         "Event": (
             "Bloc Event",
-            _AV + "La reconstitution visuelle est complétée par deux sons associés à chacun des "
-            "événements : " + _EVENTS + ". " + _HIGHLIGHT,
+            f"{_AV}Deux sons marquant {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Static": (
             "Bloc Static",
-            _AV + "La reconstitution visuelle est complétée par un seul son, dont le début et la fin sont "
-            "associés à chacun des événements : " + _EVENTS + ". " + _HIGHLIGHT,
+            f"{_AV}Un son continu encadré par {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Centroid": (
             "Bloc Centroid",
-            _AV + "La reconstitution visuelle est complétée par un son, dont le début et la fin sont "
-            "associés à chacun des événements : " + _EVENTS + ". Contrairement au bloc précédent, le "
-            "timbre du son change au cours du temps. " + _HIGHLIGHT,
+            f"{_AV}Son continu encadré par {_EVENTS}, avec un timbre qui évolue. {_HIGHLIGHT}",
         ),
     },
     "speed": {
@@ -86,31 +81,24 @@ BLOCK_TEXTS = {
         ),
         "Audiovisual": (
             "Bloc Audiovisuel",
-            _AV + "Comme dans le bloc précédent, les mêmes informations visuelles sont fournies, mais elles "
-            "sont complétées par du son. Les changements de hauteur tonale sont associés au dépassement "
-            "de certains seuils de vitesse de la raquette.",
+            f"{_AV}Même image, avec des changements de hauteur tonale selon les seuils de vitesse.",
         ),
         "Audio": (
             "Bloc Audio seule",
-            _AUDIO_ONLY + "Comme précédemment, le son fourni est associé à la vitesse de la raquette : "
-            "les changements de hauteur tonale sont associés au dépassement de certains seuils de "
-            "vitesse de la raquette.",
+            f"{_AUDIO_ONLY} Changements de hauteur tonale selon les seuils de vitesse.",
         ),
         # ---- strategy ----
         "Step": (
             "Bloc Step",
-            _AV + "Les changements de hauteur tonale sont associés au dépassement de certains seuils de "
-            "vitesse de la raquette.",
+            f"{_AV}Hauteur tonale par paliers selon les seuils de vitesse.",
         ),
         "OSC": (
             "Bloc OSC",
-            _AV + "Contrairement au bloc précédent, les changements de hauteur tonale sont continus : "
-            "la vitesse de la raquette est associée à la hauteur tonale.",
+            f"{_AV}Hauteur tonale continue proportionnelle à la vitesse.",
         ),
         "BPF": (
             "Bloc BPF",
-            _AV + "De manière similaire au bloc précédent, les changements de hauteur tonale sont "
-            "continus : la vitesse de la raquette est associée à la hauteur tonale.",
+            f"{_AV}Hauteur tonale continue liée à la vitesse (comme le bloc précédent).",
         ),
     },
 }

@@ -32,6 +32,7 @@ from appdir import (app_dir, find_ffmpeg, probe_video, has_audio_stream,
                     run_quiet, popen_quiet)
 
 try:
+    os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "linear")
     import pygame
 except ImportError:
     raise SystemExit("Missing package: pygame. Install with:\n  pip install pygame")
@@ -159,7 +160,7 @@ ITI_MS = 500                     # fixation before each trial
 CUE_MS = 500                     # "1" / "2" cue before each clip
 ISI_MS = 1000                    # pause between the two clips
 
-CANVAS = (1280, 720)             # render size
+CANVAS = (1920, 1080)             # render size
 QUEUE_FRAMES = 60                # decode-ahead buffer (frames)
 PREBUFFER_FRAMES = 15            # frames to have ready before playback starts
 
@@ -885,7 +886,7 @@ class BaseExperiment:
                 pos = ((self.W - nw) // 2, (self.H - nh) // 2)
                 proc = popen_quiet(
                     [self.ffmpeg, "-nostdin", "-loglevel", "error", "-i", str(file), "-an",
-                     "-vf", f"fps={fps:.6f},scale={nw}:{nh}:flags=bilinear",
+                     "-vf", f"fps={fps:.6f},scale={nw}:{nh}:flags=lanczos+accurate_rnd+full_chroma_int",
                      "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                     bufsize=frame_bytes * 2)

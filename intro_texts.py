@@ -18,27 +18,29 @@ SYNCH_VOLUME_EXAMPLES = {
 }
 
 SYNCH_SLOWMO_EXAMPLE_NOTE = (
-    "D'abord à vitesse normale, puis au ralenti. "
-    "Ensuite : 1 = vitesse normale, 2 = ralenti, Espace = continuer."
+    "D'abord à vitesse normale, puis à demi-vitesse."
 )
 
 SYNCH_SLOWMO_BLOCKS = {"video", "audiovisual", "event", "static", "centroid"}
 
 PARAMETER_INTRO = {
     "synch": (
-        "Jugez la synchronisation entre la flexion maximale du genou avant et la position verticale "
-        "maximale de la tête de raquette pendant le chargement.\n\n"
-        "{n_blocks} blocs de {n_trials} essais (un seul type de stimuli par bloc). "
-        "Choisissez le service le mieux synchronisé."
+        "Dans cette expérience, vous devrez juger la synchronisation entre la flexion maximale du genou avant et la position verticale "
+        "maximale de la tête de raquette pendant le service. L'expérience se déroule en 3 phases : \n\n"
+        "Phase de Démonstration pour vous présenter les stimuli,\n\n"
+        "Phase d'Entrainement ou vous devrez répondre sans que vos réponses ne soient enregistrées\n\n"
+        "Phase Expérimentale ou vos réponses seront analysées ({n_blocks} blocs de {n_trials} essais).\n\n"
+        
     ),
     "speed": (
-        "Jugez la vitesse maximale de la raquette au service.\n\n"
-        "{n_blocks} blocs de {n_trials} essais (un seul type de stimuli par bloc). "
-        "Choisissez le service le plus rapide."
+        "Dans cette expérience, vous devrez juger la vitesse maximale de la raquette au moment de l'impact avec la balle. L'expérience se déroule en 3 phases : \n\n"
+        "Phase de Démonstration pour vous présenter les stimuli,\n\n"
+        "Phase d'Entrainement ou vous devrez répondre sans que vos réponses ne soient enregistrées\n\n"
+        "Phase Expérimentale ou vos réponses seront analysées ({n_blocks} blocs de {n_trials} essais).\n\n"
     ),
 }
 
-_EVENTS = "la flexion max. du genou avant et la position verticale max. de la tête de raquette (chargement)"
+_EVENTS = "la flexion max. du genou avant et la position verticale max. de la tête de raquette"
 _HIGHLIGHT = "Les repères visuels de l'exemple n'apparaîtront pas pendant les essais."
 _AV = "Reconstitution visuelle + son. "
 _VIDEO_ONLY = "Reconstitution visuelle seule (sans son)."
@@ -48,57 +50,57 @@ BLOCK_TEXTS = {
     "synch": {
         # ---- modality ----
         "Video": (
-            "Bloc Vidéo seule",
+            "PHASE DE DÉMONSTRATION\n\nBloc Vidéo seule",
             f"{_VIDEO_ONLY} {_HIGHLIGHT}",
         ),
         "Audiovisual": (
-            "Bloc Audiovisuel",
-            f"{_AV}Même image, avec deux sons marquant {_EVENTS}. {_HIGHLIGHT}",
+            "PHASE DE DÉMONSTRATION\n\nBloc Audiovisuel",
+            f"{_AV}Même image, avec deux sons {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Audio": (
-            "Bloc Audio seule",
-            f"{_AUDIO_ONLY} Deux sons marquant {_EVENTS}.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Audio seule",
+            f"{_AUDIO_ONLY} Deux sons {_EVENTS}.",
         ),
         # ---- strategy ----
         "Event": (
-            "Bloc Event",
-            f"{_AV}Deux sons marquant {_EVENTS}. {_HIGHLIGHT}",
+            "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 1",
+            f"{_AV}Deux sons {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Static": (
-            "Bloc Static",
+            "PHASE DE DÉMONSTRATION\n\nloc Stratégie 2",
             f"{_AV}Un son continu encadré par {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Centroid": (
-            "Bloc Centroid",
+            "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 3",
             f"{_AV}Son continu encadré par {_EVENTS}, avec un timbre qui évolue. {_HIGHLIGHT}",
         ),
     },
     "speed": {
         # ---- modality ----
         "Video": (
-            "Bloc Vidéo seule",
+            "PHASE DE DÉMONSTRATION\n\nBloc Vidéo seule",
             _VIDEO_ONLY,
         ),
         "Audiovisual": (
-            "Bloc Audiovisuel",
-            f"{_AV}Même image, avec des changements de hauteur tonale selon les seuils de vitesse.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Audiovisuel",
+            f"{_AV}Même image, avec des changements de sons en fonction de la vitesse de la raquette.",
         ),
         "Audio": (
-            "Bloc Audio seule",
-            f"{_AUDIO_ONLY} Changements de hauteur tonale selon les seuils de vitesse.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Audio seule",
+            f"{_AUDIO_ONLY} Changements de sons en fonction de la vitesse de la raquette.",
         ),
         # ---- strategy ----
         "Step": (
-            "Bloc Step",
-            f"{_AV}Hauteur tonale par paliers selon les seuils de vitesse.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 1",
+            f"{_AV}Stratégie 1 de changement de sons en fonction de la vitesse de la raquette.",
         ),
         "OSC": (
-            "Bloc OSC",
-            f"{_AV}Hauteur tonale continue proportionnelle à la vitesse.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 2",
+            f"{_AV}Stratégie 2 de changement de sons en fonction de la vitesse de la raquette.",
         ),
         "BPF": (
-            "Bloc BPF",
-            f"{_AV}Hauteur tonale continue liée à la vitesse (comme le bloc précédent).",
+            "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 3",
+            f"{_AV}Stratégie 3 de changement de sons en fonction de la vitesse de la raquette.",
         ),
     },
 }

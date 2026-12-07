@@ -51,9 +51,6 @@ ALLOW_MISSING_AUDIO = False      # True = play clips without an audio track sile
 
 _PAGE_ANSWER = ("Si vous pensez que c'est le service 1, tapez 1.\n\n"
                 "Si vous pensez que c'est le service 2, tapez 2.")
-_PAGE_PRACTICE = ("Avant chaque bloc expérimental, un court entrainement avec des services qui ne seront pas "
-                  "présentés pendant les essais expérimentaux, vous sera proposé afin de vous familiariser "
-                  "avec les consignes et avec les modalités de réponse.")
 
 # Explicit pair lists (25 pairs each; shown in both AB and BA orders = 50 trials)
 SYNCH_PAIRS = [
@@ -123,12 +120,13 @@ PARAMETERS = {
         "question": "Quel service présente, selon vous,\nla meilleure synchronisation entre \n"
                     "la flexion maximale du genou et \nla position verticale maximale de la tête de raquette ?",
         "instructions": [
-            ("Pour chaque essai expérimental, deux services vous seront successivement présentés.\n\n"
+            ("PHASE ENTRAINEMENT\n\n"
+             "Pour chaque essai, deux services vous seront successivement présentés.\n\n"
              "Après avoir visionné le second service,\nvous devrez dire lequel des deux présentait\n"
              "la meilleure synchronisation temporelle entre\n"
              "la flexion maximale du genou et\n la position verticale maximale de la tête de raquette."),
             _PAGE_ANSWER,
-            _PAGE_PRACTICE,
+            
         ],
         "pairs": SYNCH_PAIRS,
         "practice_extra_ids": PRACTICE_EXTRA_IDS["synch"],
@@ -137,11 +135,11 @@ PARAMETERS = {
         "prefix": "speed",
         "question": "Quel service a la vitesse de tête de raquette à l'impact la plus élevée ?",
         "instructions": [
-            ("Pour chaque essai expérimental, deux services vous seront successivement présentés.\n\n"
+            ("PHASE EXPERIMENTALE\n\n"
+             "Pour chaque essai, deux services vous seront successivement présentés.\n\n"
              "Après avoir visionné le second service, vous devrez dire lequel des deux présentait "
              "la vitesse de tête de raquette la plus élevée au moment de l'impact avec la balle."),
             _PAGE_ANSWER,
-            _PAGE_PRACTICE,
         ],
         "pairs": SPEED_PAIRS,
         "practice_extra_ids": PRACTICE_EXTRA_IDS["speed"],
@@ -161,6 +159,7 @@ CUE_MS = 500                     # "1" / "2" cue before each clip
 ISI_MS = 1000                    # pause between the two clips
 
 CANVAS = (1920, 1080)             # render size
+MAX_PLAY_FPS = 60                # no point decoding more frames per second than the screen can show
 QUEUE_FRAMES = 60                # decode-ahead buffer (frames)
 PREBUFFER_FRAMES = 15            # frames to have ready before playback starts
 
@@ -647,7 +646,7 @@ class BaseExperiment:
                         self.draw_text(
                             f"{title}\n\n{full_desc}\n\n"
                             "1 : revoir à vitesse normale\n"
-                            "2 : revoir au ralenti\n"
+                            "2 : revoir à demi-vitesse\n"
                             "Barre d'espace : continuer"
                         )
                         pygame.event.clear()
@@ -789,8 +788,8 @@ class BaseExperiment:
         scale = min(self.W / w, self.H / h)
         nw = max(2, int(w * scale) // 2 * 2)
         nh = max(2, int(h * scale) // 2 * 2)
-        return {"w": nw, "h": nh, "fps": fps}
-
+        return {"w": nw, "h": nh, "fps": min(fps, MAX_PLAY_FPS)}
+    
     def prepare(self):
         todo = []
         for block in self.plan:
@@ -1009,7 +1008,7 @@ class BaseExperiment:
             for bi, block in enumerate(self.plan):
                 self.block = block
                 if block["practice"]:
-                    self.wait_space(f"Bloc {bi + 1} sur {n_blocks}.\n\n"
+                    self.wait_space("PHASE EXPERIMENTALE\n\n"f"Bloc {bi + 1} sur {n_blocks}.\n\n"
                                     "Commencez par un entraînement pour vous familiariser avec la tâche. "
                                     "Il ne fait pas partie du test.\n\n"
                                     f"Après au moins {PRACTICE_MIN} essais, vous pourrez passer aux essais "
@@ -1023,7 +1022,7 @@ class BaseExperiment:
                     self.wait_space("L'entraînement est terminé.\n\nLa série de tests commence maintenant.\n\n"
                                     "Appuyez sur la barre d'espace pour continuer.")
                 else:
-                    self.wait_space(f"Bloc {bi + 1} sur {n_blocks}.\n\n"
+                    self.wait_space("PHASE EXPÉRIMENTALE\n\n"f"Bloc {bi + 1} sur {n_blocks}.\n\n"
                                     "Appuyez sur la barre d'espace pour commencer.")
 
                 for i, trial in enumerate(block["trials"], 1):

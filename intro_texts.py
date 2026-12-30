@@ -42,9 +42,9 @@ PARAMETER_INTRO = {
 
 _EVENTS = "la flexion max. du genou avant et la position verticale max. de la tête de raquette"
 _HIGHLIGHT = "Les repères visuels de l'exemple n'apparaîtront pas pendant les essais."
-_AV = "Reconstitution visuelle + son. "
+_AV = "Reconstitution visuelle + sonification."
 _VIDEO_ONLY = "Reconstitution visuelle seule (sans son)."
-_AUDIO_ONLY = "Son seul (sans image)."
+_AUDIO_ONLY = "Son seul (sans image)"
 
 BLOCK_TEXTS = {
     "synch": {
@@ -55,24 +55,24 @@ BLOCK_TEXTS = {
         ),
         "Audiovisual": (
             "PHASE DE DÉMONSTRATION\n\nBloc Audiovisuel",
-            f"{_AV}Même image, avec deux sons {_EVENTS}. {_HIGHLIGHT}",
+            f"{_AV} Même image, avec un son qui indique la flexion max. du genou avant et un autre son qui indique la position verticale max. de la tête de raquette. Les repères visuels de l'exemple n'apparaîtront pas pendant les essais. {_EVENTS}. {_HIGHLIGHT}",
         ),
         "Audio": (
-            "PHASE DE DÉMONSTRATION\n\nBloc Audio seule",
-            f"{_AUDIO_ONLY} Deux sons {_EVENTS}.",
+            "PHASE DE DÉMONSTRATION\n\nBloc Audio seul",
+            f"{_AUDIO_ONLY} avec un son qui indique la flexion max. du genou avant et un autre son qui indique la position verticale max. de la tête de raquette. Les repères visuels de l'exemple n'apparaîtront pas pendant les essais. {_EVENTS}.",
         ),
         # ---- strategy ----
         "Event": (
             "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 1",
-            f"{_AV}Deux sons {_EVENTS}. {_HIGHLIGHT}",
+            f"{_AV} Avec un son qui indique la flexion max. du genou avant et un autre son qui indique la position verticale max. de la tête de raquette. Les repères visuels de l'exemple n'apparaîtront pas pendant les essais. {_HIGHLIGHT}",
         ),
         "Static": (
             "PHASE DE DÉMONSTRATION\n\nloc Stratégie 2",
-            f"{_AV}Un son continu encadré par {_EVENTS}. {_HIGHLIGHT}",
+            f"{_AV} Avec un son qui commence au moment de la position verticale max. de la tête de raquette et qui s'arrête au moment de la flexion max. du genou avant. Les repères visuels de l'exemple n'apparaîtront pas pendant les essais. {_HIGHLIGHT}",
         ),
         "Centroid": (
             "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 3",
-            f"{_AV}Son continu encadré par {_EVENTS}, avec un timbre qui évolue. {_HIGHLIGHT}",
+            f"{_AV} Son continu encadré par {_EVENTS}, avec un timbre qui évolue. {_HIGHLIGHT}",
         ),
     },
     "speed": {
@@ -83,24 +83,24 @@ BLOCK_TEXTS = {
         ),
         "Audiovisual": (
             "PHASE DE DÉMONSTRATION\n\nBloc Audiovisuel",
-            f"{_AV}Même image, avec des changements de sons en fonction de la vitesse de la raquette.",
+            f"{_AV} Même image, avec un son qui évolue en fonction de la vitesse de raquette.",
         ),
         "Audio": (
             "PHASE DE DÉMONSTRATION\n\nBloc Audio seule",
-            f"{_AUDIO_ONLY} Changements de sons en fonction de la vitesse de la raquette.",
+            f"{_AUDIO_ONLY} Changements de sons en fonction de la vitesse de la raquette. Sonification seule (sans image). Le son évolue en fonction de la vitesse de raquette.",
         ),
         # ---- strategy ----
         "Step": (
             "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 1",
-            f"{_AV}Stratégie 1 de changement de sons en fonction de la vitesse de la raquette.",
+            f"{_AV} Première stratégie d'évolution du son en fonction de la vitesse de raquette.",
         ),
         "OSC": (
             "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 2",
-            f"{_AV}Stratégie 2 de changement de sons en fonction de la vitesse de la raquette.",
+            f"{_AV} Stratégie 2 de changement de sons en fonction de la vitesse de la raquette.",
         ),
         "BPF": (
             "PHASE DE DÉMONSTRATION\n\nBloc Stratégie 3",
-            f"{_AV}Stratégie 3 de changement de sons en fonction de la vitesse de la raquette.",
+            f"{_AV} Stratégie 3 de changement de sons en fonction de la vitesse de la raquette.",
         ),
     },
 }

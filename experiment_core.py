@@ -410,6 +410,7 @@ class BaseExperiment:
         self.W, self.H = CANVAS
         self.font = pygame.font.SysFont("helveticaneue,helvetica,arial", 40)
         self.big_font = pygame.font.SysFont("helveticaneue,helvetica,arial", 160)
+        self.counter_font = pygame.font.SysFont("helveticaneue,helvetica,arial", 28)
         self.clock = pygame.time.Clock()
 
     # ---------- planning ----------
@@ -823,6 +824,14 @@ class BaseExperiment:
         lines.append(cur)
         return lines
 
+    def _blit_trial_counter(self):
+        if not self.trial_open or not self.cur or self.cur["phase"] != "test":
+            return
+        total = len(self.block["trials"])
+        surf = self.counter_font.render(f"{self.cur['trial']}/{total}", True, (180, 180, 180))
+        self.screen.blit(surf, (self.W - surf.get_width() - 30,
+                                self.H - surf.get_height() - 20))
+
     def draw_text(self, text):
         self.screen.fill((0, 0, 0))
         lines = []
@@ -834,13 +843,15 @@ class BaseExperiment:
             surf = self.font.render(ln, True, (255, 255, 255))
             self.screen.blit(surf, ((self.W - surf.get_width()) // 2, y))
             y += lh
+        self._blit_trial_counter()
         pygame.display.flip()
-
+        
     def draw_big(self, text):
         self.screen.fill((0, 0, 0))
         surf = self.big_font.render(text, True, (255, 255, 255))
         self.screen.blit(surf, ((self.W - surf.get_width()) // 2,
                                 (self.H - surf.get_height()) // 2))
+        self._blit_trial_counter()
         pygame.display.flip()
 
     def pump(self):
